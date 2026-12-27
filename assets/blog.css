@@ -208,11 +208,14 @@ details[open]>summary>.icon-chevron { transform:rotate(90deg) }
 .interests .category-icon { width:23px; height:23px }
 
 /* Reading */
+@media (min-width:901px) {
+  body:has(.post-layout) .wrap { width:min(1560px,92%) }
+}
 .post-layout { margin-top:28px }
-.post-layout .split { grid-template-columns:minmax(0,1fr) 294px }
+.post-layout .split { grid-template-columns:minmax(0,1fr) clamp(232px,17vw,280px); gap:clamp(18px,1.5vw,26px) }
 .progress-track { position:fixed; z-index:7; height:3px; inset:var(--header) 0 auto; pointer-events:none }
 .progress-track div { height:100%; width:0; background:var(--blue) }
-.post { padding:38px 44px }
+.post { padding:38px clamp(30px,2.35vw,40px) }
 .post .meta { gap:12px 18px; margin:18px 0 }
 .read-tools { padding:10px 0; border-block:1px solid var(--line); color:var(--muted); font-size:14px; gap:18px }
 .read-tools button { gap:6px; padding:3px 6px; border-radius:7px; height:32px }
@@ -254,7 +257,7 @@ details[open]>summary>.icon-chevron { transform:rotate(90deg) }
   .topic-card p { font-size:13px }
   .topic-card .more { margin-top:12px }
   .topic-art { width:34% }
-  .split,.post-layout .split { grid-template-columns:minmax(0,1fr) 275px; gap:18px }
+  .split { grid-template-columns:minmax(0,1fr) 275px; gap:18px }
   .widget { padding:20px }
   .post,.about-text { padding:30px }
   .feed { padding-inline:24px }
