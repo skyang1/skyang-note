@@ -41,6 +41,40 @@ input::placeholder,textarea::placeholder { color:var(--quiet); opacity:.87 }
 #noteList strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-weight:550; overflow-wrap:anywhere; line-height:1.5 }
 #noteList small { display:block; font-size:12px; color:var(--muted); margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 #noteList p { color:var(--muted); text-align:center; margin:28px 0 }
+#openTrash { flex:none; justify-content:flex-start; gap:8px; margin-top:auto; padding:12px; color:var(--muted); border-top:1px solid var(--line) }
+#openTrash:hover { color:var(--blue) }
+#deleteNote { gap:4px; padding:6px 8px; color:var(--muted); font-size:13px; white-space:nowrap }
+#deleteNote:hover,#deleteNote:focus-visible { color:#bd3737; background:#fff0f0 }
+#deleteNote svg { width:16px; height:16px }
+#trashNotice,.trash-heading,.trash-entry,.dialog-actions { display:flex; align-items:center; gap:12px }
+#trashNotice { background:var(--tone); margin-top:10px; border-radius:9px; padding:6px 12px; font-size:13px }
+#trashMessage,.trash-meta { flex:1; min-width:0; overflow-wrap:anywhere }
+#trashNotice button,.trash-entry button { color:var(--blue); flex:none; padding:5px }
+dialog { margin:auto; width:min(440px,92vw); padding:24px; max-height:85dvh; overflow:auto; font-size:14px }
+dialog h2 { font-size:19px }
+dialog p { margin-top:10px }
+dialog strong,dialog small { display:block; overflow-wrap:anywhere }
+dialog small { font-size:12px; color:var(--muted); margin-top:3px }
+#deleteTitle { margin-top:18px }
+#withdrawChoice { display:flex; align-items:flex-start; gap:10px; margin-top:16px; padding:12px; border:1px solid var(--line); border-radius:10px; cursor:pointer }
+#withdrawNote { flex:none; margin:3px 0 0; width:16px; height:16px; accent-color:#bd3737 }
+#withdrawChoice strong { font-weight:600 }
+#withdrawChoice:has(:checked) { background:#fff5f5; border-color:#efb5b5 }
+#withdrawChoice:has(:checked) strong { color:#b63131 }
+#withdrawChoice small { line-height:1.6 }
+#deleteStatus { font-size:13px; color:var(--muted) }
+#deleteWarning,dialog [role=alert] { color:#b63131 }
+.dialog-actions { margin-top:24px; justify-content:flex-end }
+.dialog-actions button { padding:8px 16px; border:1px solid var(--line) }
+#confirmDelete { background:#c93838; color:white; border-color:transparent }
+#confirmDelete:hover { background:#aa2929 }
+#trashDialog { width:min(540px,92vw) }
+.trash-heading { justify-content:space-between }
+#closeTrash { padding:6px }
+#trashList { margin-top:16px; max-height:50dvh; overflow:auto; scrollbar-width:thin }
+.trash-entry { padding:12px 4px; border-top:1px solid var(--line) }
+.trash-entry strong { font-weight:600; color:var(--ink) }
+#trashList>p { text-align:center; color:var(--muted); padding:20px 0 }
 main { flex:1; min-width:0; display:flex; flex-direction:column; padding:0 var(--gutter); overflow:auto }
 .metadata { padding:20px 0 16px }
 .title-line { gap:16px; margin-bottom:14px }
@@ -48,15 +82,42 @@ main { flex:1; min-width:0; display:flex; flex-direction:column; padding:0 var(-
 .draft { gap:7px; cursor:pointer; color:var(--body); font-size:14px }
 .draft input { width:16px; height:16px; accent-color:var(--blue); margin:0 }
 .fields { gap:10px; font-size:13px; color:var(--muted) }
-.fields label { flex:1; min-width:0; gap:10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); padding:7px 12px; white-space:nowrap }
-.fields label:first-child { max-width:32% }
+.fields>label,.picker { flex:1; min-width:0; gap:10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); padding:7px 12px; white-space:nowrap }
+.fields>label:first-child { max-width:32% }
 .fields input { flex:1; min-width:0; width:100%; color:var(--ink); outline:none }
-.fields label:focus-within,.find:focus-within { border-color:var(--blue) }
-#settings { gap:6px; padding-inline:4px }
-#settings span { font-size:16px; line-height:1; position:relative; top:-2px }
-#settings[aria-expanded=true] span { transform:rotate(180deg); top:1px }
+.fields>label:focus-within,.find:focus-within,.picker:focus-within { border-color:var(--blue) }
+.pickers { display:grid; grid-template-columns:32% minmax(0,1fr) auto; align-items:start }
+.picker { position:relative; display:flex; align-items:center; gap:6px; min-height:38px; padding:5px 8px 5px 12px; cursor:text }
+.picker label { margin-right:4px; cursor:text }
+.picker>button { flex:none; padding:3px; border-radius:5px }
+.picker svg { width:16px; height:16px }
+.picker:has([aria-expanded=true]) .picker-toggle { color:var(--blue); transform:rotate(180deg) }
+.tag-values { display:flex; align-items:center; flex:1; flex-wrap:wrap; gap:4px; min-width:0; max-height:86px; overflow-y:auto; scrollbar-width:thin }
+.tag-values input { flex:1 1 125px; min-width:min(100%,90px); height:26px }
+.tag-chip { max-width:100%; gap:3px; padding:2px 4px 2px 8px; border-radius:6px; background:var(--tone); color:var(--blue) }
+.tag-chip span { overflow:hidden; text-overflow:ellipsis }
+.tag-chip:hover { background:var(--count) }
+.choices {
+  position:absolute; z-index:4; inset:calc(100% + 5px) -1px auto; max-height:min(265px,38dvh);
+  padding:5px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  background:var(--paper); border:1px solid var(--line); border-radius:10px; box-shadow:0 7px 24px #142c581a;
+  white-space:normal; overflow-wrap:anywhere; cursor:default;
+}
+.choices [role=option] { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; color:var(--body); cursor:pointer }
+.choices [role=option]:is(:hover,.highlighted) { background:var(--tone) }
+.choices [role=option]:is([aria-selected=true],.create) { color:var(--blue); font-weight:600 }
+.choices .mark { display:grid; place-items:center; flex:none; width:16px; height:16px }
+.choices [aria-selected=false] .mark { visibility:hidden }
+.choices[aria-multiselectable] .mark { visibility:visible; border-radius:4px; border:1px solid var(--quiet) }
+.choices[aria-multiselectable] [aria-selected=false] .mark svg { visibility:hidden }
+.choices[aria-multiselectable] [aria-selected=true] .mark { color:white; background:var(--blue); border-color:var(--blue) }
+.choices .mark svg { width:14px; height:14px; stroke-width:2.4 }
+.choices .hint { padding:8px 10px }
+#settings { gap:4px; padding-inline:4px; white-space:nowrap }
+#settings svg { width:16px; height:16px }
+#settings[aria-expanded=true] svg { transform:rotate(180deg) }
 #options { margin-top:9px }
-#options label:last-of-type { flex:0 0 105px }
+#options>label:last-of-type { flex:0 0 105px }
 .format { justify-content:space-between; gap:8px; margin:0 0 10px }
 .tools-row { gap:3px }
 .tools-row button { min-width:33px; height:32px; padding:4px 7px; font-size:16px }
@@ -114,6 +175,9 @@ footer { font-size:12px; color:var(--muted); gap:12px; justify-content:space-bet
 }
 @media(max-width:640px) {
   body { --gutter:12px }
+  .title-line { gap:8px }
+  #deleteNote span { display:none }
+  dialog { padding:18px }
   [data-mode=both]:is(button),#saveNote svg,#publishNote svg { display:none }
   #saveNote,#publishNote { padding:7px 9px }
   footer { flex-direction:column; align-items:start; gap:2px }
@@ -125,11 +189,14 @@ footer { font-size:12px; color:var(--muted); gap:12px; justify-content:space-bet
   #read { margin-inline:4px }
   #read svg { display:none }
   .fields { gap:6px }
-  .fields label { padding:6px; gap:6px }
-  .fields label:first-child { max-width:38% }
+  .fields>label { padding:6px; gap:6px }
+  .pickers { grid-template-columns:minmax(0,1fr) auto }
+  .picker { padding-inline:9px 5px; gap:4px }
+  .picker:has(#tags) { grid-column:1/-1 }
+  .choices [role=option] { min-height:40px }
   #options { flex-wrap:wrap }
-  #options label:first-child { flex-basis:100%; max-width:none }
-  #settings { gap:2px }
+  #options>label:first-child { flex-basis:100%; max-width:none }
+  #settings { grid-column:2; grid-row:1; gap:2px }
   #modes { margin-left:auto }
   .tools-row button { min-width:29px; padding:4px }
   .format { gap:4px }
@@ -141,6 +208,7 @@ footer { font-size:12px; color:var(--muted); gap:12px; justify-content:space-bet
   footer { padding:7px 0 }
 }
 @media(max-width:360px) {
+  #options>label:last-of-type { flex-basis:78px }
   button.primary svg,.tools-row [data-insert="italic"] { display:none }
 }
 @media(max-width:430px) {

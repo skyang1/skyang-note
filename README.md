@@ -19,11 +19,16 @@ Set-Location E:\workbench\codex\note
 
 这台电脑已安装 Node.js 22。双击 `blog.cmd` 会同时启动[本地博客](http://127.0.0.1:1313/)和[笔记编辑器](http://127.0.0.1:1314/)。如果 1314 端口被占用，请从博客导航进入实际的编辑地址。单独启动 Hugo 只能预览博客。
 
-1. 点导航栏的「写笔记」，填写标题、分类和标签。写正文时可用「编辑」「分栏」「预览」切换布局，窄屏下在编辑和预览之间切换。浏览器只把正文发送给本机的 Hugo 做临时预览。
-2. 底部会显示保存位置。新笔记默认使用标题生成目录名，也可以在「更多设置」里指定，例如 `go-channel`。那里还可设置系列名和序号。新笔记默认勾选「草稿」，本地预览可见，正式构建时跳过。
+1. 点导航栏的「写笔记」，填写标题。分类和标签可以留空。点击输入框可搜索已有选项，输入新名称后按回车即可添加。标签支持连续勾选或用逗号批量输入，点标签上的 × 可移除。按 Esc 可取消当前搜索。
+2. 底部会显示保存位置。新笔记默认使用标题生成目录名，也可以在「更多设置」里指定，例如 `go-channel`。在「系列」中搜索并选择已有系列，或输入名称按回车新建。序号会自动填写，也可手动修改。新笔记默认勾选「草稿」，本地预览可见，正式构建时跳过。
 3. 单击「保存」或按 Ctrl+S，会创建 `content/posts/go-channel/index.md` 并生成 YAML 文件头。图片可从工具栏选取或粘贴到正文，保存时写入同一目录。支持单张 8 MB 以内的 PNG、JPEG、GIF 和 WebP。新写的 TikZ 图在保存后编译，只保存自己信任的 TeX 源码。
 4. 进入已有文章点「编辑」，或从编辑器左侧选择笔记。改标题不会移动原文件。旧的单文件 `.md` 可原地编辑，插图请用 Markdown 链接。编辑器读取本项目的 YAML 文件头，保留日期、简介等额外字段。若文件在别处有修改，保存会提示冲突，请先复制保留未保存的正文再重新打开。
 5. 只想留在本机时点「保存」。准备公开这篇文章时点「一键发布」，编辑器会取消草稿、保存并推送，详见下方的发布说明。
+6. 打开已保存的笔记，点标题右侧的「删除」。默认只移至本地回收站，线上文章不变。已发布的笔记还可以勾选「同时删除 GitHub 上的文章」，再点「同步删除并部署」。
+
+回收站在项目根目录的 `.note-trash/`，只保留上次保存的版本。独立目录的配图随笔记一起移动，共用目录只移走选中的 Markdown 文件。可以点「撤销」或从左侧列表底部的「回收站」恢复。原位置已有同名内容时，编辑器会保留回收站中的副本。恢复只影响本地，已撤下的文章需要再次点击「一键发布」才能上线。
+
+写正文时可用「编辑」「分栏」「预览」切换布局，窄屏下在编辑和预览之间切换。浏览器只把正文发送给本机的 Hugo 做临时预览。
 
 编辑器在 `scripts/editor/`，使用随项目附带的 [yaml 2.9.1](scripts/editor/vendor/yaml-LICENSE) 解析文件头，不用安装 npm 依赖。运行 `node --test scripts/editor/notes.test.mjs` 可检查文件保存和本地接口。
 
@@ -35,14 +40,14 @@ Set-Location E:\workbench\codex\note
 .\blog.cmd new content posts/hello.md
 ```
 
-用编辑器打开 `content/posts/hello.md`。保留自动生成的时间，填写标题、分类和标签，然后写正文。下面是一份可以直接修改的内容。
+用编辑器打开 `content/posts/hello.md`。保留自动生成的时间，填写标题和正文，按需添加分类和标签。下面是一份可以直接修改的内容。
 
 ```markdown
 ---
 title: "我的第一篇笔记"
 date: 2026-01-01T10:00:00+08:00
 draft: true
-categories: ["随笔"]
+categories: []
 tags: ["博客", "Markdown"]
 ---
 
@@ -63,7 +68,7 @@ tags: ["博客", "Markdown"]
 
 ## 公式、图片和绘图
 
-对照[登山路线示例](http://127.0.0.1:1313/posts/math-and-diagrams/)和 [Markdown 源文件](content/posts/math-and-diagrams/index.md)即可试写。单击独立图片、流程图或 TikZ 图可放大查看，按 Esc 返回文章。文章在独立目录里，隐藏原有 37 篇示例后仍会保留。
+可以在[本地编辑器](http://127.0.0.1:1314/)中新建草稿，试写下方的 Markdown 示例。单击独立图片、流程图或 TikZ 图可放大查看，按 Esc 返回文章。
 
 | 内容 | 在 Markdown 里怎么写 |
 | --- | --- |
@@ -97,6 +102,8 @@ flowchart LR
 
 ## 组织系列与阅读
 
+编辑器给新系列从 1 开始编号。选择已有系列时，编辑器会把本地草稿也算在内，取该系列的最大序号加 1。如果整个系列都没有序号，就按已有篇数加 1。重新打开已保存的笔记会保留原序号，清空系列会同时清空序号。
+
 给同一系列的文章添加以下两个字段，每篇设置不同的顺序号。可以直接在文章头部的 `tags` 下面填写。
 
 ```yaml
@@ -125,7 +132,6 @@ Markdown 的二、三级标题会自动进入文章目录，代码围栏后注�
 | 想改什么 | 修改位置 |
 | --- | --- |
 | 站名、简介、域名、每组显示篇数 | `hugo.toml` 中的 `title`、`params.description`、`baseURL`、`params.previewCount` |
-| 隐藏全部 37 篇示例 | 去掉 `hugo.toml` 中 `ignoreFiles` 前的 `#`，保存后重启预览。自己的文章放在 `content/posts/`，避开 `examples/` 子目录 |
 | 作者、个人介绍 | 修改 `hugo.toml` 的 `params.author` 和 `content/about.md`。可选填 `params.github`、`params.email`，只填写愿意公开的信息 |
 | 新文章模板 | `archetypes/default.md` |
 | 首页和分类页 | `layouts/home.html` 和 `content/categories/_index.md` |
@@ -138,6 +144,12 @@ Markdown 的二、三级标题会自动进入文章目录，代码围栏后注�
 默认不加载第三方评论。需要时，可在 [Giscus 配置页](https://giscus.app/zh-CN) 选择自己的公开 GitHub 仓库，按页面指引启用 Discussions 和 Giscus 应用，再选评论分类。将生成的 `data-repo`、`data-repo-id`、`data-category`、`data-category-id` 四个公开值分别填入 `hugo.toml` 的 `[params.giscus]`。只在生产构建且四项齐全时加载。评论按文章路径关联，修改文章网址会影响对应关系。
 
 ## 发布
+
+### 同步撤下已发布的文章
+
+编辑器根据 Git 发布记录和文件路径识别文章。改过标题或重新勾选草稿后，原来的线上文章仍可撤下。勾选同步删除后，编辑器会核对远端 `main` 与确认时的版本，在临时目录里构建撤下后的站点。提交仅删除该文章和独立目录中线上正文引用的配图，保留 Git 历史。其他笔记和本地站点改动不会随之提交。
+
+推送成功后，本地笔记移入回收站，GitHub Actions 自动重新部署 Pages。可以点「查看部署」检查进度。推送未确认时，本地笔记会保留。如果推送成功但部署失败，旧页面可能仍然可见，请在 GitHub Actions 检查本次工作流并重试。
 
 ### 在本地编辑器一键发布
 
@@ -163,7 +175,7 @@ Markdown 的二、三级标题会自动进入文章目录，代码围栏后注�
 
 ## 参考和素材
 
-页面组织参考[探索云原生首页](https://www.lixueduan.com/)、[分类页](https://www.lixueduan.com/categories/)和[精选系列](https://www.lixueduan.com/topics/)。该站使用 Hugo 和 FixIt。本项目使用自定义 Hugo 模板，样式和示例文章均为独立编写，示例文末附有相关文档。
+页面组织参考[探索云原生首页](https://www.lixueduan.com/)、[分类页](https://www.lixueduan.com/categories/)和[精选系列](https://www.lixueduan.com/topics/)。该站使用 Hugo 和 FixIt。本项目使用自定义 Hugo 模板和样式。
 
 - [Hugo 分类与标签](https://gohugo.io/content-management/taxonomies/)、[模板结构](https://gohugo.io/templates/types/)、[发布到 GitHub Pages](https://gohugo.io/host-and-deploy/deploy-to-github-pages/)
 - 技术图标来自 [Devicon v2.17.0](https://github.com/devicons/devicon/tree/v2.17.0)，附带 [MIT 许可](static/icons/devicon-LICENSE.txt)，相关商标属于各自权利人。

@@ -1,7 +1,7 @@
 {{ define "main" }}
   <div class="hero home-hero">
-    {{ partial "art.html" . }}
     <div class="wrap hero-copy">
+      {{ partial "art.html" . }}
       <h1>{{ site.Title }}{{ partial "sparks.html" . }}</h1>
       <p>{{ site.Params.description }}</p>
       {{ partial "stats.html" . }}

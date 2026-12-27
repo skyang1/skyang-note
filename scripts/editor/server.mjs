@@ -22,7 +22,8 @@ export async function render(project, hugo, body) {
   try {
     for (const folder of ["content","layouts/_markup","layouts/_partials"]) mkdirSync(join(dir,folder),{recursive:true});
     for (const file of ["hugo.toml","layouts/_markup/render-passthrough.html","layouts/_markup/render-codeblock-mermaid.html",
-                        "layouts/_markup/render-image.html","layouts/_partials/source.html","layouts/_partials/icon.html"]) {
+                        "layouts/_markup/render-image.html","layouts/_markup/render-table.html",
+                        "layouts/_partials/source.html","layouts/_partials/icon.html"]) {
       copyFileSync(join(project,file),join(dir,file));
     }
     writeFileSync(join(dir,"layouts/page.html"), "{{ .Content }}");
@@ -85,21 +86,43 @@ export async function startEditor(project,hugo,port = 1314,onBundleChange = () =
       check(data && typeof data === "object","请求格式错误。");
       if (path === "/api/list") return send(200,notes.index());
       if (path === "/api/open") return send(200,notes.get(data.id));
+      if (path === "/api/trash") return send(200,notes.trash());
+      if (path === "/api/delete-status") {
+        return send(200,await publish.deletionStatus({id:data.id,version:data.version}));
+      }
+      if (path === "/api/delete" || path === "/api/restore") {
+        check(job.state !== "working","正在发布笔记，请稍后再试。",409);
+        const result = path === "/api/delete" ? notes.remove(data) : notes.restore(data.key);
+        onBundleChange();
+        return send(200,result);
+      }
       if (path === "/api/publish-status") return send(200,job);
-      if (path === "/api/publish") {
+      if (path === "/api/publish" || path === "/api/withdraw") {
         check(job.state !== "working","已有发布任务正在进行。",409);
         const note = notes.get(data.id);
-        check(note.version === data.version && !note.draft,"请先保存当前正式版本。",409);
-        job = {state:"working",title:note.title,id:note.id,message:"准备发布",
+        const withdraw = path === "/api/withdraw";
+        check(note.version === data.version,"笔记已变动，请重新打开后再操作。",409);
+        const request = {id:note.id,version:note.version};
+        if (withdraw) {
+          check(typeof data.commit==="string" && /^[a-f0-9]{40}$/.test(data.commit),"请重新确认要从 GitHub 撤下的版本。");
+          request.withdrawFrom = data.commit;
+        } else check(!note.draft,"请先保存当前正式版本。",409);
+        job = {state:"working",withdraw,title:note.title,id:note.id,message:withdraw ? "准备撤下文章" : "准备发布",
           actions:target.actions,settingsUrl:target.settings};
-        const report = (message,detail={})=>Object.assign(job,{message},detail);
-        publish({id:note.id,version:note.version},report)
+        const report = (message,detail={})=>{
+          Object.assign(job,{message},detail);
+          if (detail.item) onBundleChange();
+        };
+        publish(request,report)
           .then(result=>Object.assign(job,result))
           .catch(err=>Object.assign(job,{state:"error",
-            message:err.status ? err.message : "发布中断，笔记已保存在本地。请检查 Git 和网络后重试。"}));
+            message:err.status ? err.message : job.commit ? "已推送，请在 GitHub Actions 查看部署结果。" :
+              withdraw ? "同步删除中断，本地笔记已保留。请检查 Git 和网络后重试。" :
+              "发布中断，笔记已保存在本地。请检查 Git 和网络后重试。"}));
         return send(202,job);
       }
       if (path === "/api/save") {
+        check(!(job.state==="working" && job.withdraw && job.id===data.id),"正在撤下这篇笔记，请稍后再试。",409);
         const note = notes.save(data);
         if (!data.id || data.images?.length) onBundleChange();
         return send(200,note);

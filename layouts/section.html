@@ -4,10 +4,7 @@
     <a class="more" href="{{ "index.xml" | relURL }}">{{ partial "icon.html" "rss" }} 订阅更新</a>
   </div>
   <div class="toolbar">
-    <div class="tabs">
-      <button data-mode="all" aria-pressed="true">全部文章</button>
-      <button data-mode="saved" aria-pressed="false">{{ partial "icon.html" "bookmark" }} 我的收藏</button>
-    </div>
+    {{ partial "article-nav.html" "posts" }}
     <div class="tools">
       <select aria-label="选择分类" id="category-choice">
         <option value="">全部分类</option>

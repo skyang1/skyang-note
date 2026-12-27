@@ -19,6 +19,9 @@
     <symbol id="send" viewBox="0 0 24 24"><path d="M3 11 21 3l-7 18-3-8-8-2ZM11 13 21 3"/></symbol>
     <symbol id="notes" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/></symbol>
+    <symbol id="chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
     <symbol id="picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 5"/></symbol>
     <symbol id="external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 11 13M9 5H4v15h15v-5"/></symbol>
     <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c6-10 14-10 20 0-6 10-14 10-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -43,6 +46,7 @@
       <label class="find"><svg><use href="#search"/></svg><input type="search" id="searchNotes" placeholder="搜索标题、分类或标签" aria-label="搜索笔记"></label>
       <div class="filters"><button data-filter="all" aria-pressed="true">全部 <span></span></button><button data-filter="draft" aria-pressed="false">草稿 <span></span></button></div>
       <div id="noteList" aria-label="笔记列表"></div>
+      <button id="openTrash" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#trash"/></svg>回收站</button>
     </aside>
     <main>
       <div id="publishState" role="status" hidden>
@@ -52,22 +56,45 @@
         <button id="dismissPublish" aria-label="关闭发布提示" hidden><svg><use href="#close"/></svg></button>
       </div>
       <div id="error" role="alert" hidden></div>
+      <div id="trashNotice" role="status" hidden>
+        <span id="trashMessage"></span>
+        <button id="undoDelete">撤销</button>
+        <button id="dismissTrash" aria-label="关闭提示"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
       <section class="metadata">
         <div class="title-line">
           <input id="title" aria-label="笔记标题" maxlength="250" placeholder="输入笔记标题" autocomplete="off">
           <label class="draft" title="草稿在本地可见，正式构建时跳过"><input type="checkbox" id="draft" checked>草稿</label>
+          <button id="deleteNote" title="删除笔记" aria-label="删除笔记" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#trash"/></svg><span>删除</span></button>
         </div>
-        <div class="fields">
-          <label>分类<input id="categories" list="categoryList" placeholder="随笔" aria-label="分类"></label>
-          <label>标签<input id="tags" placeholder="用逗号分隔" aria-label="标签"></label>
-          <button id="settings" aria-expanded="false" aria-controls="options">更多设置 <span>⌄</span></button>
-          <datalist id="categoryList"></datalist>
+        <div class="fields pickers">
+          <div class="picker">
+            <label for="categories">分类</label>
+            <input id="categories" role="combobox" aria-autocomplete="list" aria-controls="categoryList" aria-expanded="false" autocomplete="off" placeholder="搜索或新建">
+            <button class="picker-clear" type="button" aria-label="清空分类" hidden><svg aria-hidden="true"><use href="#close"/></svg></button>
+            <button class="picker-toggle" type="button" tabindex="-1" aria-label="切换分类列表"><svg aria-hidden="true"><use href="#chevron-down"/></svg></button>
+            <div class="choices" id="categoryList" role="listbox" aria-label="分类" hidden></div>
+          </div>
+          <div class="picker">
+            <label for="tags">标签</label>
+            <div class="tag-values">
+              <input id="tags" role="combobox" aria-autocomplete="list" aria-controls="tagList" aria-expanded="false" autocomplete="off" placeholder="搜索或新建，可多选">
+            </div>
+            <button class="picker-toggle" type="button" tabindex="-1" aria-label="切换标签列表"><svg aria-hidden="true"><use href="#chevron-down"/></svg></button>
+            <div class="choices" id="tagList" role="listbox" aria-multiselectable="true" aria-label="标签" hidden></div>
+          </div>
+          <button id="settings" aria-expanded="false" aria-controls="options">更多设置<svg aria-hidden="true"><use href="#chevron-down"/></svg></button>
         </div>
         <div id="options" class="fields" hidden>
           <label>目录<input id="slug" maxlength="80" placeholder="根据标题生成" autocomplete="off" aria-label="目录名"></label>
-          <label>系列<input id="topics" list="topicList" placeholder="可选" aria-label="系列"></label>
-          <label>序号<input id="topicOrder" type="number" min="0" max="99999999" placeholder="1"></label>
-          <datalist id="topicList"></datalist>
+          <div class="picker">
+            <label for="topics">系列</label>
+            <input id="topics" role="combobox" aria-autocomplete="list" aria-controls="topicList" aria-expanded="false" autocomplete="off" placeholder="搜索或新建">
+            <button class="picker-clear" type="button" aria-label="清空系列" hidden><svg aria-hidden="true"><use href="#close"/></svg></button>
+            <button class="picker-toggle" type="button" tabindex="-1" aria-label="切换系列列表"><svg aria-hidden="true"><use href="#chevron-down"/></svg></button>
+            <div class="choices" id="topicList" role="listbox" aria-label="系列" hidden></div>
+          </div>
+          <label>序号<input id="topicOrder" type="number" min="0" max="99999999" placeholder="自动" title="选择系列后自动填写，也可手动调整"></label>
         </div>
       </section>
       <div class="format">
@@ -103,5 +130,35 @@
       <footer><span id="path"></span><span id="shortcut">Ctrl + S 仅保存到本地 · 发布会取消草稿并公开本篇</span></footer>
     </main>
   </div>
+  <dialog id="deleteDialog" aria-labelledby="deleteHeading" aria-describedby="deleteDescription deleteWarning">
+    <h2 id="deleteHeading">删除这篇笔记？</h2>
+    <strong id="deleteTitle"></strong>
+    <small id="deletePath"></small>
+    <p id="deleteDescription">笔记将移至本地回收站，之后可以恢复。</p>
+    <label id="withdrawChoice" hidden>
+      <input type="checkbox" id="withdrawNote" aria-describedby="withdrawDescription">
+      <span>
+        <strong>同时删除 GitHub 上的文章</strong>
+        <small id="remoteTitle" hidden></small>
+        <small id="withdrawDescription"></small>
+      </span>
+    </label>
+    <p id="deleteStatus" role="status" hidden></p>
+    <p id="deleteWarning" hidden>未保存的修改将丢失。回收站只保留上次保存的版本。</p>
+    <p id="deleteError" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button id="cancelDelete" autofocus>取消</button>
+      <button id="confirmDelete">移至回收站</button>
+    </div>
+  </dialog>
+  <dialog id="trashDialog" aria-labelledby="trashHeading">
+    <div class="trash-heading">
+      <h2 id="trashHeading">本地回收站</h2>
+      <button id="closeTrash" aria-label="关闭回收站" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <p>恢复后，笔记和附件会回到原来的位置。已从 GitHub 撤下的文章需要重新发布。</p>
+    <p id="restoreError" role="alert" hidden></p>
+    <div id="trashList"></div>
+  </dialog>
 </body>
 </html>

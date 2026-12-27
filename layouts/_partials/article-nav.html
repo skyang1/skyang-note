@@ -1,0 +1,14 @@
+<nav class="tabs" aria-label="文章浏览方式">
+  {{ if eq . "posts" }}
+    <button type="button" data-mode="all" aria-pressed="true">全部文章</button>
+  {{ else }}
+    <a href="{{ "posts/" | relURL }}">全部文章</a>
+  {{ end }}
+  <a href="{{ "tags/" | relURL }}"{{ if eq . "tags" }} aria-current="page"{{ end }}>标签</a>
+  <a href="{{ "archives/" | relURL }}"{{ if eq . "archives" }} aria-current="page"{{ end }}>归档</a>
+  {{ if eq . "posts" }}
+    <button type="button" data-mode="saved" aria-pressed="false">{{ partial "icon.html" "bookmark" }}我的收藏</button>
+  {{ else }}
+    <a href="{{ "posts/" | relURL }}?saved=1">{{ partial "icon.html" "bookmark" }}我的收藏</a>
+  {{ end }}
+</nav>

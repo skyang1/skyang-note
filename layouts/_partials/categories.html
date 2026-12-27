@@ -1,10 +1,10 @@
 {{ $categories := site.Taxonomies.categories.ByCount }}
 {{ $posts := where site.RegularPages "Section" "posts" }}
 <div class="hero">
-  {{ partial "art.html" . }}
   <div class="wrap hero-copy">
+    {{ partial "art.html" . }}
     <h1>{{ .Title }}{{ partial "sparks.html" . }}</h1>
-    <p>共 <strong>{{ len $categories }}</strong> 个分类，收录 <strong>{{ len $posts }}</strong> 篇文章</p>
+    <p class="category-summary">共 <strong>{{ len $categories }}</strong> 个分类，<span>收录 <strong>{{ len $posts }}</strong> 篇文章</span></p>
   </div>
 </div>
 <div class="wrap categories">

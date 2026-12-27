@@ -6,8 +6,6 @@ timeZone = 'Asia/Shanghai'
 hasCJKLanguage = true
 enableRobotsTXT = true
 summaryLength = 84
-# 取消下一行开头的注释，隐藏示例文章。保留自己的文章在 content/posts/ 下。
-# ignoreFiles = ['[/\\]posts[/\\]examples[/\\]']
 
 [params]
   description = '关于云原生、后端开发和日常工具的技术笔记。'

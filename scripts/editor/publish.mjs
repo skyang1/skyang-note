@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
-import { check, noteStore } from "./notes.mjs";
+import { check, noteStore, parse } from "./notes.mjs";
 import { diagrams } from "../tikz-fences.mjs";
 import { githubPages, target } from "./pages.mjs";
 
@@ -20,6 +20,11 @@ function command(cwd,bin,args,message,{env=process.env,input="",allow=[]}={}) {
     child.stdin.on("error",()=>{});
     child.stdin.end(input);
   });
+}
+
+function linkedImage(name,body) {
+  return /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(name) &&
+    (body.includes(name) || body.includes(encodeURI(name)));
 }
 
 function projectFiles(root,note) {
@@ -55,11 +60,7 @@ function projectFiles(root,note) {
   collect("scripts/editor",p=>/(\.(html|css|js|mjs|cjs)|\/yaml-LICENSE)$/.test(p));
   if (note.id.endsWith("/index.md")) {
     const dir = "content/posts/"+note.id.slice(0,-9);
-    collect(dir,path=>{
-      const name = path.slice(dir.length+1);
-      return /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(name) &&
-        (note.body.includes(name) || note.body.includes(encodeURI(name)));
-    });
+    collect(dir,path=>linkedImage(path.slice(dir.length+1),note.body));
   }
   return files;
 }
@@ -117,9 +118,50 @@ async function prepare(root,hugo,note,head,git,dir) {
   return {url:link.href,tree,stage};
 }
 
+// Inspect the committed note, even if the local copy has been renamed or marked draft.
+async function publishedNote(git,head,id) {
+  const file = "content/posts/"+id;
+  const dir = id.endsWith("/index.md") ? file.slice(0,-9) : null;
+  const files = (await git(["ls-tree","-r","-z","--name-only",head,"--",dir || file])).split("\0").filter(Boolean);
+  if (!files.includes(file)) return null;
+  const {meta,body} = parse(await git(["show",head+":"+file])+"\n");
+  const paths = [file];
+  // Keep shared directories and site-wide assets (including TikZ caches) intact.
+  if (dir && !files.some(path=>path!==file && /\.md$/i.test(path))) {
+    for (const path of files) {
+      if (path.startsWith(dir+"/") && linkedImage(path.slice(dir.length+1),body)) paths.push(path);
+    }
+  }
+  return {title:meta.title,paths};
+}
+
+// Build a deletion-only tree from the verified upstream commit. Never stage working files.
+async function prepareWithdrawal(git,head,paths,hugo,dir,id) {
+  const index = {env:{...gitEnv,GIT_INDEX_FILE:join(dir,"index")}};
+  await git(["read-tree",head],"读取线上版本失败。",index);
+  await git(["update-index","--force-remove","-z","--stdin"],"无法准备撤下文章。",{
+    ...index,input:paths.join("\0")+"\0"
+  });
+  const tree = await git(["write-tree"],"无法检查撤下的内容。",index);
+  const changes = (await git(["diff-tree","-r","-z","--no-commit-id","--name-only",head,tree])).split("\0").filter(Boolean);
+  check(changes.length===paths.length && changes.every(path=>paths.includes(path)),"撤下范围与预期不一致，已停止推送。",409);
+  const site = join(dir,"site");
+  mkdirSync(site);
+  await git(["checkout-index","--all","--prefix="+site.split(sep).join("/")+"/"],"导出撤下预览失败。",index);
+  check(existsSync(join(site,".github/workflows/pages.yml")),"线上版本缺少 Pages 部署工作流，已停止同步删除。",409);
+  await command(site,process.execPath,["scripts/tikz.mjs","--check"],"站点中的 TikZ 配图不完整，已停止同步删除。");
+  await command(site,hugo,["--minify","--panicOnWarning","--baseURL",target.site],
+    "撤下后的 Hugo 构建未通过，请检查其他页面对这篇文章的引用。");
+  const entries = JSON.parse(readFileSync(join(site,"public/index.json"),"utf8"));
+  const suffix = "/posts/"+id.replace(/(?:\/index)?\.md$/i,"").toLowerCase()+"/";
+  check(!entries.some(entry=>decodeURIComponent(entry.url).endsWith(suffix)),
+    "站点中仍有同路径文章，已停止推送。",409);
+  return tree;
+}
+
 const gitError = "Git 操作失败，请检查本地仓库。";
 const conflict = "远端 main 与本地历史不一致。请先用 Git 核对并同步，本次不会强制推送。";
-const staged = "Git 暂存区已有其他改动。请先处理这些改动，再发布笔记。";
+const staged = "Git 暂存区已有其他改动。请先处理这些改动，再重试。";
 const noIdentity = "请先在 Git 中配置 user.name 和 user.email。";
 
 // The target is a server-side constant. Alternate remotes are injected only by isolated tests.
@@ -132,32 +174,92 @@ export function publisher(project,hugo,{remote=target.remote,pages=githubPages}=
   const cleanIndex = async()=>{
     check(!(await git(["diff","--cached","--name-only","-z"])),staged,409);
   };
+  async function checkOrigin() {
+    check(await git(["remote","get-url","origin"])===remote &&
+      await git(["remote","get-url","--push","--all","origin"])===remote,
+      "origin 地址与 skyang1/skyang-note 不一致，已停止操作。",409);
+  }
+  async function remoteHead() {
+    const refs = await git(["ls-remote","origin","refs/heads/main"],"无法连接 GitHub，请检查网络和 Git 登录。");
+    return refs.split(/\s/)[0];
+  }
+  // The dialog can open offline. A live remote check is mandatory before withdrawal.
+  async function deletionStatus({id,version}) {
+    check(notes.get(id).version===version,"笔记已在别处修改，请重新打开后再删除。",409);
+    if (!existsSync(join(root,".git"))) return {published:false};
+    const head = await headId();
+    if (!head) return {published:false};
+    const note = await publishedNote(git,head,id);
+    if (!note) return {published:false};
+    await checkOrigin();
+    const upstream = await optional(["rev-parse","--verify","--quiet","refs/remotes/origin/main"]) || await remoteHead();
+    if (!upstream) return {published:false};
+    check(upstream===head,conflict,409);
+    return {published:true,commit:head,title:note.title,images:note.paths.length-1};
+  }
+
+  async function withdraw(note,head,dir,report) {
+    const published = await publishedNote(git,head,note.id);
+    check(published,"GitHub 上没有对应文章，已停止同步删除。",409);
+    report("正在检查撤下后的站点");
+    const tree = await prepareWithdrawal(git,head,published.paths,hugo,dir,note.id);
+    // An unreferenced commit leaves HEAD, the index, and the local note untouched if push fails.
+    const commit = await git(["commit-tree",tree,"-p",head,"-m","撤下笔记 "+published.title],"无法创建撤下提交。");
+    await cleanIndex();
+    check(await headId()===head && await git(["symbolic-ref","--short","HEAD"])==="main",conflict,409);
+    check(notes.get(note.id).version===note.version,"笔记在检查期间被修改，已停止同步删除。",409);
+    report("正在向 GitHub 推送撤下提交");
+    await git(["push","--no-follow-tags","origin",commit+":refs/heads/main"],
+      "未确认推送成功，本地笔记已保留。请检查网络、GitHub 权限和远端版本。");
+
+    let item,localWarning;
+    try {
+      await cleanIndex();
+      check(await git(["symbolic-ref","--short","HEAD"])==="main",conflict,409);
+      await git(["update-ref","-m","撤下笔记","refs/heads/main",commit,head]);
+      await git(["read-tree","-i","-m",head,commit]);
+      item = notes.remove(note);
+    } catch {
+      localWarning = "GitHub 已收到撤下提交，但本地未完成删除。请检查 Git 状态和本地笔记。";
+    }
+    const detail = {commit,url:target.site,item,localWarning};
+    report("撤下提交已推送，正在检查 GitHub Pages",detail);
+    const deployment = await pages(commit,true,report);
+    if (deployment.state==="online") deployment.message = "已从 GitHub 撤下，GitHub Pages 已重新部署。";
+    if (deployment.settings) deployment.message = "撤下提交已推送。请在 Pages 设置中选择 GitHub Actions，再重新运行部署工作流。";
+    return {...detail,...deployment};
+  }
+
   let running = false;
-  return async function publish({id,version},report=()=>{}) {
+  async function publish({id,version,withdrawFrom},report=()=>{}) {
     check(!running,"已有发布任务正在进行。",409);
     running = true;
     let dir;
     try {
       const note = notes.get(id);
-      check(note.version === version,"文章内容已发生变化，请重新打开后再发布。",409);
-      check(!note.draft,"请先保存为正式文章。");
+      const deleting = withdrawFrom !== undefined;
+      check(note.version === version,"文章内容已发生变化，请重新打开后重试。",409);
+      check(deleting || !note.draft,"请先保存为正式文章。");
       report("正在核对 Git 仓库");
       if (!existsSync(join(root,".git"))) {
+        check(!deleting,"找不到发布仓库。",409);
         await git(["init","-b","main"],"无法初始化本地仓库，请检查 Git 是否安装。");
         await git(["remote","add","origin",remote]);
       }
       check(await git(["symbolic-ref","--short","HEAD"])==="main","请先切换到本地 main 分支。",409);
-      check(await git(["remote","get-url","origin"])===remote &&
-        await git(["remote","get-url","--push","--all","origin"])===remote,
-        "origin 地址与 skyang1/skyang-note 不一致，已停止发布。",409);
+      await checkOrigin();
       for (const key of ["user.name","user.email"]) check(await optional(["config","--get",key]),noIdentity);
       for (const state of ["MERGE_HEAD","CHERRY_PICK_HEAD","REVERT_HEAD","rebase-apply","rebase-merge"]) {
         check(!existsSync(join(root,".git",state)),"请先完成当前 Git 操作。",409);
       }
       await cleanIndex();
       const head = await headId();
-      const refs = await git(["ls-remote","origin","refs/heads/main"],"无法连接 GitHub，请检查网络和 Git 登录。");
-      const tip = refs.split(/\s/)[0];
+      const tip = await remoteHead();
+      if (deleting) {
+        check(head && tip===head && head===withdrawFrom,conflict,409);
+        dir = mkdtempSync(join(tmpdir(),"note-withdraw-"));
+        return await withdraw(note,head,dir,report);
+      }
       const pending = await optional(["config","--local","--get","note.pending"]);
       const retry = pending && pending === head+":"+tip+":"+id;
       check(!pending || !pending.startsWith(head+":"+tip+":") || retry,
@@ -193,5 +295,6 @@ export function publisher(project,hugo,{remote=target.remote,pages=githubPages}=
       running = false;
       if (dir) rmSync(dir,{recursive:true,force:true});
     }
-  };
+  }
+  return Object.assign(publish,{deletionStatus});
 }

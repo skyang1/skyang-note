@@ -1,4 +1,5 @@
 /.tools/
+/.note-trash/
 /public/
 /resources/_gen/
 .hugo_build.lock

@@ -23,8 +23,12 @@ function toggleMenu(open) {
   menu.setAttribute("aria-expanded", String(open));
   menu.setAttribute("aria-label", open ? "收起导航" : "展开导航");
   header.classList.toggle("expanded", open);
+  if (open) header.querySelector("#nav a").focus({ preventScroll: true });
 }
 menu.addEventListener("click", () => toggleMenu(!header.classList.contains("expanded")));
+header.querySelector("#nav").addEventListener("focusout", e => {
+  if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== menu) toggleMenu(false);
+});
 document.addEventListener("click", e => {
   if (!header.contains(e.target)) toggleMenu(false);
 });

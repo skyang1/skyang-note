@@ -1,11 +1,11 @@
-{{ $active := .Section }}
-{{ if .IsHome }}{{ $active = "" }}{{ else if eq .Kind "page" }}{{ $active = or .Section .File.ContentBaseName }}{{ end }}
 <header class="site-header">
   <div class="wrap nav-row">
-    <a class="brand" href="{{ site.Home.RelPermalink }}"><img width="43" height="43" src="{{ "cat.svg" | relURL }}" alt="">{{ site.Title }}</a>
+    <a class="brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}首页" title="返回首页"><img width="43" height="43" src="{{ "cat.svg" | relURL }}" alt="">{{ site.Title }}</a>
     <nav id="nav" aria-label="主导航">
-      {{ range slice (slice "" "home" "首页") (slice "posts" "articles" "文章") (slice "topics" "layers" "系列") (slice "categories" "folder" "分类") (slice "archives" "archive" "归档") (slice "tags" "tag" "标签") (slice "about" "user" "关于") }}
-        <a href="{{ if index . 0 }}{{ printf "%s/" (index . 0) | relURL }}{{ else }}{{ site.Home.RelPermalink }}{{ end }}" {{ if eq $active (index . 0) }}aria-current="page"{{ end }}>{{ partial "icon.html" (index . 1) }}{{ index . 2 }}</a>
+      <a href="{{ site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>{{ partial "icon.html" "home" }}首页</a>
+      {{ range slice (slice "topics" "layers" "系列") (slice "categories" "folder" "分类") (slice "about" "user" "关于") }}
+        {{ $url := printf "%s/" (index . 0) | relURL }}
+        <a href="{{ $url }}"{{ if eq $.RelPermalink $url }} aria-current="page"{{ else if eq $.Section (index . 0) }} aria-current="true"{{ end }}>{{ partial "icon.html" (index . 1) }}{{ index . 2 }}</a>
       {{ end }}
     </nav>
     <div class="actions">

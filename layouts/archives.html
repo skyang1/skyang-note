@@ -6,6 +6,7 @@
       <h1>{{ .Title }} <span class="count">{{ len $posts }}</span></h1>
       <span class="quiet">累计约 {{ $words | lang.FormatNumber 0 }} 字</span>
     </div>
+    <div class="toolbar">{{ partial "article-nav.html" "archives" }}</div>
     {{ with $posts }}
     <section class="card activity">
       <div class="block-head">
@@ -21,7 +22,6 @@
       </div>
       <div class="day-posts" aria-live="polite"></div>
     </section>
-    {{ end }}
     <div class="split history">
       <div>{{ partial "timeline.html" $posts }}</div>
       <aside class="card widget years">
@@ -31,5 +31,8 @@
         {{ end }}
       </aside>
     </div>
+    {{ else }}
+      <p class="card empty">暂时没有文章。</p>
+    {{ end }}
   </div>
 {{ end }}

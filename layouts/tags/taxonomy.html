@@ -2,11 +2,17 @@
 <div class="wrap inner">
   <div class="block-head heading-row">
     <h1>{{ .Title }} <span class="count">{{ len .Pages }}</span></h1>
+  </div>
+  <div class="toolbar">
+    {{ partial "article-nav.html" "tags" }}
+    {{ if .Pages }}
     <div class="tools">
       <label class="filter">{{ partial "icon.html" "search" }}<input type="search" id="tag-filter" placeholder="筛选标签" aria-label="筛选标签"></label>
       <select id="tag-order" aria-label="标签排序"><option value="count">按文章数</option><option value="name">按名称</option></select>
     </div>
+    {{ end }}
   </div>
+  {{ if .Pages }}
   <div class="card tag-map">
     {{ range site.Taxonomies.tags.ByCount }}
       <a href="{{ .Page.RelPermalink }}" data-name="{{ .Page.Title }}" data-count="{{ .Count }}">
@@ -29,5 +35,8 @@
       {{ end }}
     </div>
   </section>
+  {{ else }}
+    <p class="card empty">暂时没有标签。</p>
+  {{ end }}
 </div>
 {{ end }}
