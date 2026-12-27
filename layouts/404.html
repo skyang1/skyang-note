@@ -1,0 +1,10 @@
+{{ define "main" }}
+<div class="wrap inner narrow">
+  <section class="card missing">
+    <img width="86" height="86" src="{{ "cat.svg" | relURL }}" alt="">
+    <h1>404 · 没找到这篇笔记</h1>
+    <p>页面可能已移动。你可以按标题或关键词搜索。</p>
+    <div class="tools"><button type="button" class="more" id="search-missing">{{ partial "icon.html" "search" }}搜索文章</button><a class="more" href="{{ site.Home.RelPermalink }}">回到首页 {{ partial "icon.html" "arrow" }}</a></div>
+  </section>
+</div>
+{{ end }}

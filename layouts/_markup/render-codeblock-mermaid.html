@@ -1,0 +1,6 @@
+{{- .Page.Store.Set "hasMermaid" true -}}
+<figure class="diagram" data-kind="mermaid">
+  <div class="chart" aria-live="polite">正在绘制流程图…</div>
+  {{ partial "source.html" (dict "source" .Inner "label" "复制 Mermaid 源码") }}
+  <noscript>请启用 JavaScript 查看 Mermaid 图。</noscript>
+</figure>

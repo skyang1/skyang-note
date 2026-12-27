@@ -1,0 +1,13 @@
+{{ range .GroupByDate "2006" }}
+  <details class="card year" id="y{{ .Key }}" open>
+    <summary><h2>{{ .Key }} <span class="count">{{ len .Pages }}</span></h2>{{ partial "icon.html" "chevron" }}</summary>
+    <ul class="post-list">
+      {{ range .Pages }}
+        <li>
+          <a href="{{ .RelPermalink }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time><span>{{ .Title }}</span></a>
+          {{ range first 1 (.GetTerms "categories") }}<a class="timeline-term" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+        </li>
+      {{ end }}
+    </ul>
+  </details>
+{{ else }}<p class="empty">暂时没有文章</p>{{ end }}

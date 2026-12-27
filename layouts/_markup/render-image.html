@@ -1,0 +1,30 @@
+{{- $src := .Destination -}}
+{{- $url := urls.Parse $src -}}
+{{- $picture := false -}}
+{{- if not (or $url.IsAbs $url.Host) -}}
+  {{- if strings.HasPrefix $src "/" -}}
+    {{- $src = strings.TrimPrefix "/" $src | relURL -}}
+  {{- else -}}
+    {{- with .PageInner.Resources.Get $url.Path -}}
+      {{- $picture = . -}}
+      {{- $src = .RelPermalink -}}
+      {{- with $url.RawQuery }}{{ $src = printf "%s?%s" $src . }}{{ end -}}
+      {{- with $url.Fragment }}{{ $src = printf "%s#%s" $src . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if .IsBlock }}<figure class="note-image">{{ end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}" decoding="async" loading="lazy"
+  {{- if and $picture (in (slice "image/png" "image/jpeg" "image/webp" "image/gif") $picture.MediaType.Type) }} width="{{ $picture.Width }}" height="{{ $picture.Height }}"{{ end -}}
+  {{- with .Title }} title="{{ . }}"{{ end -}}>
+{{- if .IsBlock -}}
+  {{- $title := "" -}}
+  {{- with .Title }}{{ $title = printf " %q" . }}{{ end -}}
+  {{- $path := .Destination -}}
+  {{- if findRE `[\s()]` $path }}{{ $path = printf "<%s>" $path }}{{ end -}}
+  {{- $alt := replace (replace (replace .PlainText "\\" "\\\\") "[" "\\[") "]" "\\]" -}}
+  {{- $source := printf "![%s](%s%s)" $alt $path $title -}}
+  {{ partial "source.html" (dict "source" $source "label" "复制图片 Markdown 源码") }}
+  {{- with .Title }}<figcaption>{{ . }}</figcaption>{{ end -}}
+  </figure>
+{{- end -}}

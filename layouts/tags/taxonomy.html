@@ -1,0 +1,33 @@
+{{ define "main" }}
+<div class="wrap inner">
+  <div class="block-head heading-row">
+    <h1>{{ .Title }} <span class="count">{{ len .Pages }}</span></h1>
+    <div class="tools">
+      <label class="filter">{{ partial "icon.html" "search" }}<input type="search" id="tag-filter" placeholder="筛选标签" aria-label="筛选标签"></label>
+      <select id="tag-order" aria-label="标签排序"><option value="count">按文章数</option><option value="name">按名称</option></select>
+    </div>
+  </div>
+  <div class="card tag-map">
+    {{ range site.Taxonomies.tags.ByCount }}
+      <a href="{{ .Page.RelPermalink }}" data-name="{{ .Page.Title }}" data-count="{{ .Count }}">
+        <span class="hash">#</span>{{ .Page.Title }} <span class="count">{{ .Count }}</span>
+      </a>
+    {{ end }}
+    <p role="status" class="empty" hidden>没有匹配的标签，请换个关键词。</p>
+  </div>
+  <section class="popular">
+    <div class="block-head"><h2>{{ partial "icon.html" "tag" }}热门标签下的文章</h2></div>
+    <div class="categories">
+      {{ range first 4 site.Taxonomies.tags.ByCount }}
+        <section class="category card">
+          <div class="category-head"><h2><a href="{{ .Page.RelPermalink }}"><span class="hash">#</span>{{ .Page.Title }}</a></h2>
+            <a class="more" href="{{ .Page.RelPermalink }}">查看全部 {{ partial "icon.html" "arrow" }}</a></div>
+          <ul class="post-list">{{ range first 3 .Pages.ByDate.Reverse }}
+            <li><a href="{{ .RelPermalink }}">{{ partial "icon.html" "file" }}<span>{{ .Title }}</span><time>{{ .Date.Format "01-02" }}</time></a></li>
+          {{ end }}</ul>
+        </section>
+      {{ end }}
+    </div>
+  </section>
+</div>
+{{ end }}

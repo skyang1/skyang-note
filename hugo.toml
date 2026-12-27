@@ -1,0 +1,47 @@
+baseURL = 'https://example.org/'
+title = '云间笔记'
+locale = 'zh-CN'
+defaultContentLanguage = 'zh'
+timeZone = 'Asia/Shanghai'
+hasCJKLanguage = true
+enableRobotsTXT = true
+summaryLength = 84
+# 取消下一行开头的注释，隐藏示例文章。保留自己的文章在 content/posts/ 下。
+# ignoreFiles = ['[/\\]posts[/\\]examples[/\\]']
+
+[params]
+  description = '关于云原生、后端开发和日常工具的技术笔记。'
+  previewCount = 5
+  author = '云间笔记'
+  # github = 'https://github.com/你的账号'
+  # email = '你的公开联系邮箱'
+
+[params.giscus]
+  repo = ''
+  repoID = ''
+  category = ''
+  categoryID = ''
+
+[taxonomies]
+  category = 'categories'
+  tag = 'tags'
+  topic = 'topics'
+
+[outputs]
+  home = ['HTML', 'RSS', 'JSON']
+  section = ['HTML']
+  taxonomy = ['HTML']
+  term = ['HTML']
+
+[markup.highlight]
+  style = 'github-dark'
+  tabWidth = 4
+
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
+
+[markup.goldmark.extensions.passthrough]
+  enable = true
+  [markup.goldmark.extensions.passthrough.delimiters]
+    inline = [['$', '$'], ['\(', '\)']]
+    block = [['$$', '$$'], ['\[', '\]']]

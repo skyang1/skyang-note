@@ -1,0 +1,26 @@
+{{ define "main" }}
+<div class="wrap inner" id="library">
+  <div class="block-head heading-row"><h1>{{ .Title }} <span class="count">{{ len .RegularPagesRecursive }}</span></h1>
+    <a class="more" href="{{ "index.xml" | relURL }}">{{ partial "icon.html" "rss" }} 订阅更新</a>
+  </div>
+  <div class="toolbar">
+    <div class="tabs">
+      <button data-mode="all" aria-pressed="true">全部文章</button>
+      <button data-mode="saved" aria-pressed="false">{{ partial "icon.html" "bookmark" }} 我的收藏</button>
+    </div>
+    <div class="tools">
+      <select aria-label="选择分类" id="category-choice">
+        <option value="">全部分类</option>
+        {{ range site.Taxonomies.categories.ByCount }}<option>{{ .Page.Title }}</option>{{ end }}
+      </select>
+      <select aria-label="文章排序" id="order"><option value="desc">最新发布</option><option value="asc">最早发布</option></select>
+      <button class="icon-button" id="compact" aria-label="切换紧凑列表" title="切换紧凑列表" aria-pressed="false">{{ partial "icon.html" "list" }}{{ partial "icon.html" "grid" }}</button>
+    </div>
+  </div>
+  <div class="card feed">
+  {{ range .RegularPagesRecursive.ByDate.Reverse }}{{ partial "preview.html" . }}{{ end }}
+  <p class="empty" role="status" hidden></p>
+  </div>
+  <nav class="pagination" aria-label="文章分页"></nav>
+</div>
+{{ end }}

@@ -1,0 +1,5 @@
+<div class="stat-links">
+  <a href="{{ "posts/" | relURL }}">{{ partial "icon.html" "articles" }} {{ len (where site.RegularPages "Section" "posts") }} 篇文章</a>
+  <a href="{{ "categories/" | relURL }}">{{ partial "icon.html" "folder" }} {{ len site.Taxonomies.categories }} 个分类</a>
+  <a href="{{ "tags/" | relURL }}">{{ partial "icon.html" "tag" }} {{ len site.Taxonomies.tags }} 个标签</a>
+</div>

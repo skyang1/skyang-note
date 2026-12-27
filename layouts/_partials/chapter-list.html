@@ -1,0 +1,5 @@
+<ol class="chapters">
+  {{ range $i,$entry := .topic.Pages.ByParam "topicOrder" }}
+  <li><a href="{{ .RelPermalink }}" {{ if eq $.current .RelPermalink }}aria-current="page"{{ end }}><span>{{ printf "%02d" (add $i 1) }}</span>{{ .Title }}</a></li>
+  {{ end }}
+</ol>

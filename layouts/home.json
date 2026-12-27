@@ -1,0 +1,15 @@
+{{- $rows := slice -}}
+{{- range (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- $text := .Plain | htmlUnescape -}}
+  {{- /* KaTeX produces accessible MathML, source and visual spans for the same formula. */ -}}
+  {{- if .Store.Get "hasMath" -}}
+    {{- $text = replace .RawContent "<!--more-->" "" -}}
+    {{- /* Search snippets should show the article, not the hidden diagram source. */ -}}
+    {{- range slice "```" "~~~" -}}
+      {{- $fence := printf "(?ims)^ {0,3}%s+[ \\t]*(mermaid|tikz)\\b.*?^ {0,3}%s+[ \\t\\r]*$" . . -}}
+      {{- $text = replaceRE $fence "" $text -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $rows = $rows | append (dict "title" .Title "url" .RelPermalink "date" (.Date.Format "2006-01-02") "categories" .Params.categories "tags" .Params.tags "text" (replaceRE "\\s+" " " $text)) -}}
+{{- end -}}
+{{- $rows | jsonify -}}

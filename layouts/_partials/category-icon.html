@@ -1,0 +1,6 @@
+{{ $file := printf "icons/%s.svg" (. | urlize) }}
+{{ if fileExists (printf "static/%s" $file) }}
+  <img class="category-icon" src="{{ $file | relURL }}" width="36" height="36" alt="">
+{{ else }}
+  {{ partial "icon.html" "folder" }}
+{{ end }}

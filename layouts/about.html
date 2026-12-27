@@ -1,0 +1,28 @@
+{{ define "main" }}
+{{ $posts := where site.RegularPages "Section" "posts" }}
+{{ $words := 0 }}{{ range $posts }}{{ $words = add $words .WordCount }}{{ end }}
+<div class="wrap inner about-layout">
+  <div class="card profile">
+    <div class="profile-art">{{ partial "art.html" . }}</div>
+    <img class="avatar" src="{{ "cat.svg" | relURL }}" alt="" width="96" height="96">
+    <h1>{{ site.Params.author }}</h1><p>{{ site.Params.description }}</p>
+    <div class="totals">
+      <a href="{{ "archives/" | relURL }}"><strong>{{ len $posts }}</strong>文章</a>
+      <a href="{{ "categories/" | relURL }}"><strong>{{ len site.Taxonomies.categories }}</strong>分类</a>
+      <span><strong>{{ $words | lang.FormatNumber 0 }}</strong>字数</span>
+    </div>
+    <div class="contacts">
+      {{ with site.Params.github }}<a href="{{ . }}">GitHub {{ partial "icon.html" "arrow" }}</a>{{ end }}
+      {{ with site.Params.email }}<a href="mailto:{{ . }}">{{ partial "icon.html" "mail" }} 邮件联系</a>{{ end }}
+      <a href="{{ "index.xml" | relURL }}">{{ partial "icon.html" "rss" }} 订阅 RSS</a>
+    </div>
+  </div>
+  <article class="card about-text">
+    <h2>{{ .Title }}</h2><div class="prose">{{ .Content }}</div>
+    <h3>关注方向</h3>
+    <div class="interests">
+      {{ range site.Taxonomies.categories.ByCount }}<a href="{{ .Page.RelPermalink }}">{{ partial "category-icon.html" .Page.Title }}{{ .Page.Title }}</a>{{ end }}
+    </div>
+  </article>
+</div>
+{{ end }}

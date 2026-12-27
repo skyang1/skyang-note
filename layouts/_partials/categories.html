@@ -1,0 +1,26 @@
+{{ $categories := site.Taxonomies.categories.ByCount }}
+{{ $posts := where site.RegularPages "Section" "posts" }}
+<div class="hero">
+  {{ partial "art.html" . }}
+  <div class="wrap hero-copy">
+    <h1>{{ .Title }}{{ partial "sparks.html" . }}</h1>
+    <p>共 <strong>{{ len $categories }}</strong> 个分类，收录 <strong>{{ len $posts }}</strong> 篇文章</p>
+  </div>
+</div>
+<div class="wrap categories">
+  {{ range $categories }}
+    <section class="category card">
+      <div class="category-head">
+        <h2><a href="{{ .Page.RelPermalink }}">{{ partial "category-icon.html" .Page.LinkTitle }}{{ .Page.LinkTitle }}</a><span class="count">{{ .Count }}</span></h2>
+        <a class="more" href="{{ .Page.RelPermalink }}" aria-label="查看全部{{ .Page.LinkTitle }}文章">查看全部 {{ partial "icon.html" "arrow" }}</a>
+      </div>
+      <ul class="post-list">
+        {{ range first site.Params.previewCount .Pages.ByDate.Reverse }}
+          <li><a href="{{ .RelPermalink }}">{{ partial "icon.html" "file" }}<span>{{ .Title }}</span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time></a></li>
+        {{ end }}
+      </ul>
+    </section>
+  {{ else }}
+    <p class="empty">暂时没有分类。<a href="{{ "posts/" | relURL }}">浏览全部文章</a></p>
+  {{ end }}
+</div>

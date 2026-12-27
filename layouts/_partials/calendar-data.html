@@ -1,0 +1,5 @@
+{{ $dates := slice }}
+{{ range (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+  {{ $dates = $dates | append (dict "date" (.Date.Format "2006-01-02") "title" .Title "url" .RelPermalink) }}
+{{ end }}
+<script id="post-dates" type="application/json">{{ $dates }}</script>

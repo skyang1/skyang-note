@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>写笔记 · 云间笔记</title>
+  <link rel="icon" href="/cat.svg">
+  <link rel="stylesheet" href="/katex.min.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/blog.css">
+  <link rel="stylesheet" href="/editor.css">
+  <script src="/editor.js" defer></script>
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg">
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="M3 11 21 3l-7 18-3-8-8-2ZM11 13 21 3"/></symbol>
+    <symbol id="notes" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 5"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 11 13M9 5H4v15h15v-5"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12c6-10 14-10 20 0-6 10-14 10-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="write" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4L8 20l-5 1zM14 6l4 4"/></symbol>
+  </svg>
+  <header>
+    <button id="toggle" aria-label="打开笔记列表" aria-controls="library" aria-expanded="false"><svg><use href="#notes"/></svg></button>
+    <a class="brand" href="http://127.0.0.1:1313/" title="回到博客"><img src="/cat.svg" width="36" height="36" alt="">云间笔记</a>
+    <span class="where">本地编辑器</span>
+    <span id="status" role="status"></span>
+    <a id="read" href="http://127.0.0.1:1313/" target="_blank" rel="noopener" hidden>查看文章 <svg><use href="#external"/></svg></a>
+    <button class="new mobile" title="新建笔记" aria-label="新建笔记"><svg><use href="#plus"/></svg></button>
+    <button id="saveNote" title="保存到本地 (Ctrl+S)" disabled><svg><use href="#save"/></svg>保存</button>
+    <button class="primary" id="publishNote" title="保存并公开发布当前笔记到 skyang1/skyang-note" disabled><svg><use href="#send"/></svg><span>一键发布</span></button>
+  </header>
+  <div class="workspace">
+    <div id="shade" hidden></div>
+    <aside id="library">
+      <div class="new-row"><button class="new"><svg><use href="#plus"/></svg>新建笔记</button>
+        <button id="hide" aria-label="收起笔记列表"><svg><use href="#close"/></svg></button>
+      </div>
+      <label class="find"><svg><use href="#search"/></svg><input type="search" id="searchNotes" placeholder="搜索标题、分类或标签" aria-label="搜索笔记"></label>
+      <div class="filters"><button data-filter="all" aria-pressed="true">全部 <span></span></button><button data-filter="draft" aria-pressed="false">草稿 <span></span></button></div>
+      <div id="noteList" aria-label="笔记列表"></div>
+    </aside>
+    <main>
+      <div id="publishState" role="status" hidden>
+        <span id="publishText"></span>
+        <a id="actionsLink" target="_blank" rel="noopener" hidden>查看部署</a>
+        <a id="pagesLink" target="_blank" rel="noopener" hidden></a>
+        <button id="dismissPublish" aria-label="关闭发布提示" hidden><svg><use href="#close"/></svg></button>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <section class="metadata">
+        <div class="title-line">
+          <input id="title" aria-label="笔记标题" maxlength="250" placeholder="输入笔记标题" autocomplete="off">
+          <label class="draft" title="草稿在本地可见，正式构建时跳过"><input type="checkbox" id="draft" checked>草稿</label>
+        </div>
+        <div class="fields">
+          <label>分类<input id="categories" list="categoryList" placeholder="随笔" aria-label="分类"></label>
+          <label>标签<input id="tags" placeholder="用逗号分隔" aria-label="标签"></label>
+          <button id="settings" aria-expanded="false" aria-controls="options">更多设置 <span>⌄</span></button>
+          <datalist id="categoryList"></datalist>
+        </div>
+        <div id="options" class="fields" hidden>
+          <label>目录<input id="slug" maxlength="80" placeholder="根据标题生成" autocomplete="off" aria-label="目录名"></label>
+          <label>系列<input id="topics" list="topicList" placeholder="可选" aria-label="系列"></label>
+          <label>序号<input id="topicOrder" type="number" min="0" max="99999999" placeholder="1"></label>
+          <datalist id="topicList"></datalist>
+        </div>
+      </section>
+      <div class="format">
+        <div class="tools-row">
+          <button data-insert="heading" title="二级标题">H₂</button>
+          <button data-insert="bold" title="加粗 (Ctrl+B)"><b>B</b></button>
+          <button data-insert="italic" title="斜体 (Ctrl+I)"><i>I</i></button>
+          <button data-insert="quote" title="引用">❞</button>
+          <button data-insert="code" title="代码块">&lt;/&gt;</button>
+          <button data-insert="math" title="数学公式">∑</button>
+          <button id="image" title="插入图片，也可直接粘贴" aria-label="插入图片"><svg><use href="#picture"/></svg></button>
+          <input type="file" hidden id="pick" accept="image/jpeg,image/png,image/gif,image/webp">
+        </div>
+        <div id="modes" aria-label="编辑布局">
+          <button data-mode="write">编辑</button>
+          <button data-mode="both" aria-pressed="true">分栏</button>
+          <button data-mode="preview">预览</button>
+        </div>
+      </div>
+      <div id="panes" data-mode="both">
+        <section class="pane input-pane">
+          <div class="panel-title"><svg><use href="#write"/></svg>Markdown <small id="count"></small></div>
+          <textarea id="body" aria-label="Markdown 正文" spellcheck="false" placeholder="从这里开始写笔记…&#10;&#10;用 ## 添加小标题，粘贴图片可直接插入正文。"></textarea>
+        </section>
+        <section class="pane output-pane">
+          <div class="panel-title"><svg><use href="#eye"/></svg>实时预览 <small id="renderState"></small></div>
+          <div class="preview" id="preview" tabindex="0">
+            <h1 id="previewTitle"></h1>
+            <div class="prose" id="rendered"></div>
+          </div>
+        </section>
+      </div>
+      <footer><span id="path"></span><span id="shortcut">Ctrl + S 仅保存到本地 · 发布会取消草稿并公开本篇</span></footer>
+    </main>
+  </div>
+</body>
+</html>

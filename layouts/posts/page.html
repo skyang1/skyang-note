@@ -1,0 +1,82 @@
+{{ define "main" }}
+<div class="progress-track" aria-hidden="true"><div></div></div>
+<div class="wrap post-layout">
+  <div class="crumb">
+    <a href="{{ "posts/" | relURL }}">文章</a>
+    {{ range first 1 (.GetTerms "categories") }}{{ partial "icon.html" "chevron" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+    {{ range first 1 (.GetTerms "topics") }}{{ partial "icon.html" "chevron" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+  </div>
+  <div class="split">
+    <div>
+      <article class="card single post">
+        <h1>{{ .Title }}</h1>
+        <div class="meta byline">
+          <a href="{{ "about/" | relURL }}"><img src="{{ "cat.svg" | relURL }}" alt="" width="26" height="26">{{ site.Params.author }}</a>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+          <span>约 {{ .WordCount }} 字</span>
+          <span>{{ partial "icon.html" "clock" }} {{ .ReadingTime }} 分钟阅读</span>
+          {{ if .Draft }}<span>草稿</span>{{ end }}
+        </div>
+        <div class="read-tools">
+          <div><button id="smaller" aria-label="减小字号" title="减小字号">A−</button><button id="larger" aria-label="增大字号" title="增大字号">A+</button></div>
+          {{ if and hugo.IsServer site.Params.localEditor }}
+            {{ $id := strings.TrimPrefix "posts/" (replace .File.Path "\\" "/") }}
+            <a class="local-edit" href="{{ site.Params.localEditor }}?file={{ $id }}" aria-label="编辑笔记">{{ partial "icon.html" "articles" }}<span>编辑</span></a>
+          {{ end }}
+          <button data-copy="url">{{ partial "icon.html" "link" }} <span>复制链接</span></button>
+          {{ partial "bookmark.html" . }}
+        </div>
+        <div class="toc-slot"></div>
+        <div class="prose">{{ .Content }}</div>
+        {{ if gt .Lastmod .Date }}<p class="quiet">更新于 {{ .Lastmod.Format "2006-01-02" }}</p>{{ end }}
+        <div class="tag-cloud">{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a>{{ end }}</div>
+      </article>
+      {{ $prev := .PrevInSection }}{{ $next := .NextInSection }}
+      {{ $series := first 1 (.GetTerms "topics") }}
+      {{ range $series }}
+        {{ $chapters := .Pages.ByParam "topicOrder" }}
+        {{ range $i, $entry := $chapters }}
+          {{ if eq $entry.RelPermalink $.RelPermalink }}
+            {{ $prev = false }}{{ $next = false }}
+            {{ if gt $i 0 }}{{ $prev = index $chapters (sub $i 1) }}{{ end }}
+            {{ if lt (add $i 1) (len $chapters) }}{{ $next = index $chapters (add $i 1) }}{{ end }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+      <nav class="neighbors" aria-label="相邻文章">
+        {{ with $prev }}<a class="card" href="{{ .RelPermalink }}"><small>← {{ if $series }}系列{{ end }}上一篇</small>{{ .Title }}</a>{{ end }}
+        {{ with $next }}<a class="card next" href="{{ .RelPermalink }}"><small>{{ if $series }}系列{{ end }}下一篇 →</small>{{ .Title }}</a>{{ end }}
+      </nav>
+      {{ $related := slice }}
+      {{ range first 1 (.GetTerms "categories") }}
+        {{ $related = first 3 (complement (slice $) .Pages.ByDate.Reverse) }}
+      {{ end }}
+      {{ with $related }}
+        <section class="card widget related"><h3>{{ partial "icon.html" "book" }}相关阅读</h3>
+          <ul class="post-list">{{ range . }}<li><a href="{{ .RelPermalink }}">{{ partial "icon.html" "file" }}{{ .Title }}</a></li>{{ end }}</ul>
+        </section>
+      {{ end }}
+      {{ $g := site.Params.giscus }}
+      {{ if and hugo.IsProduction $g.repo $g.repoid $g.category $g.categoryid }}
+        <section class="card widget comments"><h3>评论</h3>
+          <script src="https://giscus.app/client.js" data-repo="{{ $g.repo }}" data-repo-id="{{ $g.repoid }}" data-category="{{ $g.category }}" data-category-id="{{ $g.categoryid }}" data-mapping="pathname" data-reactions-enabled="1" data-input-position="top" data-loading="lazy" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script>
+        </section>
+      {{ end }}
+    </div>
+    <aside class="side post-side">
+      {{ if .Fragments.Headings }}
+        <details class="card widget toc" open>
+          <summary><h3>{{ partial "icon.html" "list" }}文章目录</h3>{{ partial "icon.html" "chevron" }}</summary>
+          {{ .TableOfContents }}
+        </details>
+      {{ end }}
+      {{ range $series }}
+        <div class="card widget course-menu"><h3><a href="{{ .RelPermalink }}">{{ partial "icon.html" "layers" }}{{ .Title }}</a></h3>
+          {{ partial "chapter-list.html" (dict "topic" . "current" $.RelPermalink) }}
+        </div>
+      {{ end }}
+      <a class="collection card widget" href="{{ "posts/" | relURL }}?saved=1">{{ partial "icon.html" "bookmark" }} 我的收藏 {{ partial "icon.html" "arrow" }}</a>
+    </aside>
+  </div>
+</div>
+{{ end }}

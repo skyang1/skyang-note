@@ -1,0 +1,29 @@
+{{ define "main" }}
+  {{ $category := eq .Section "categories" }}
+  <div class="wrap inner">
+    <div class="crumb"><a href="{{ .Parent.RelPermalink }}">{{ .Parent.Title }}</a>{{ partial "icon.html" "chevron" }}{{ if $category }}分类文章{{ else }}标签文章{{ end }}</div>
+    <div class="block-head heading-row">
+      <h1>{{ if $category }}{{ partial "category-icon.html" .Title }}{{ else }}<span class="hash">#</span>{{ end }}{{ .Title }} <span class="count">{{ len .Pages }}</span></h1>
+      <a class="more" href="{{ .Parent.RelPermalink }}">查看全部{{ if $category }}分类{{ else }}标签{{ end }} {{ partial "icon.html" "arrow" }}</a>
+    </div>
+    <div class="split">
+      <div>{{ partial "timeline.html" .Pages.ByDate.Reverse }}</div>
+      <aside class="side"><div class="card widget">
+        {{ if $category }}<h3>{{ partial "icon.html" "folder" }}切换分类</h3>
+          <div class="switcher">
+          {{ range site.Taxonomies.categories.ByCount }}
+            <a href="{{ .Page.RelPermalink }}" {{ if eq $.RelPermalink .Page.RelPermalink }}aria-current="page"{{ end }}>{{ partial "category-icon.html" .Page.Title }}{{ .Page.Title }} <span>{{ .Count }}</span></a>
+          {{ end }}
+          </div>
+        {{ else }}
+          <h3>{{ partial "icon.html" "tag" }}相关标签</h3>
+          {{ $related := slice }}
+          {{ range .Pages }}{{ range .GetTerms "tags" }}{{ if ne $.RelPermalink .RelPermalink }}{{ $related = $related | append . }}{{ end }}{{ end }}{{ end }}
+          <div class="tag-cloud">
+            {{ range first 18 (uniq $related) }}<a href="{{ .RelPermalink }}"># {{ .Title }}</a>{{ else }}<a href="{{ "tags/" | relURL }}">浏览所有标签</a>{{ end }}
+          </div>
+        {{ end }}
+      </div></aside>
+    </div>
+  </div>
+{{ end }}

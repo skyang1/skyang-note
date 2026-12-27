@@ -1,0 +1,15 @@
+{{- $source := trim (replace .Inner "\r\n" "\n") " \t\r\n" -}}
+{{- $asset := printf "tikz/%s.svg" (crypto.SHA256 $source) -}}
+<figure class="diagram" data-kind="tikz">
+  {{ with resources.Get $asset }}
+    <div class="chart"><img src="{{ .RelPermalink }}" alt="{{ $.Attributes.title | default "TikZ 几何图" }}"></div>
+  {{ else }}
+    {{ if site.Params.tikzPreviewRevision }}
+    <p role="status">正在编译 TikZ 图，完成后页面会自动刷新。如果长时间没有显示，请检查预览终端的报错。</p>
+    {{ else }}
+    {{ warnf "No SVG for %s at %s. Run node scripts/tikz.mjs." $asset .Position }}
+    <p class="diagram-error">这张 TikZ 图尚未编译，请在项目根目录运行 <code>node scripts/tikz.mjs</code>。</p>
+    {{ end }}
+  {{ end }}
+  {{ partial "source.html" (dict "source" .Inner "label" "复制 TikZ 源码") }}
+</figure>

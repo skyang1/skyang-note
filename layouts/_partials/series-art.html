@@ -1,0 +1,6 @@
+{{ $info := index hugo.Data.topics .Title }}
+{{ with $info.art }}
+  {{ $sprite := (resources.Get "images/series.png").Resize "1086x webp q88" }}
+  <span aria-hidden="true" class="topic-art {{ . }}" style="background-image:url('{{ $sprite.RelPermalink }}')"></span>
+{{ else }}<span class="topic-art">{{ partial "icon.html" "book" }}</span>{{ end }}
+

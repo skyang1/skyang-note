@@ -1,0 +1,15 @@
+{{ define "main" }}
+<div class="wrap inner narrow">
+  <div class="crumb"><a href="{{ "topics/" | relURL }}">精选系列</a>{{ partial "icon.html" "chevron" }}系列目录</div>
+  <section class="card course">
+    <div class="topic-card">
+      <div><h1>{{ .Title }}</h1>
+        {{ with index hugo.Data.topics .Title }}<p>{{ .description }}</p>{{ end }}
+        {{ range first 1 (.Pages.ByParam "topicOrder") }}<a class="more" href="{{ .RelPermalink }}">从第一篇开始 {{ partial "icon.html" "arrow" }}</a>{{ end }}
+      </div>
+      {{ partial "series-art.html" . }}
+    </div>
+    {{ partial "chapter-list.html" (dict "topic" .) }}
+  </section>
+</div>
+{{ end }}

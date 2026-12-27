@@ -1,0 +1,4 @@
+<button type="button" class="figure-copy" hidden title="{{ .label }}" aria-label="{{ .label }}"
+  data-source="{{ strings.TrimSuffix "\n" (replace .source "\r\n" "\n") }}">
+  {{ partial "icon.html" "copy" }}<span role="status">复制</span>
+</button>

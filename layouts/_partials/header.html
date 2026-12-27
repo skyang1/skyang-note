@@ -1,0 +1,22 @@
+{{ $active := .Section }}
+{{ if .IsHome }}{{ $active = "" }}{{ else if eq .Kind "page" }}{{ $active = or .Section .File.ContentBaseName }}{{ end }}
+<header class="site-header">
+  <div class="wrap nav-row">
+    <a class="brand" href="{{ site.Home.RelPermalink }}"><img width="43" height="43" src="{{ "cat.svg" | relURL }}" alt="">{{ site.Title }}</a>
+    <nav id="nav" aria-label="主导航">
+      {{ range slice (slice "" "home" "首页") (slice "posts" "articles" "文章") (slice "topics" "layers" "系列") (slice "categories" "folder" "分类") (slice "archives" "archive" "归档") (slice "tags" "tag" "标签") (slice "about" "user" "关于") }}
+        <a href="{{ if index . 0 }}{{ printf "%s/" (index . 0) | relURL }}{{ else }}{{ site.Home.RelPermalink }}{{ end }}" {{ if eq $active (index . 0) }}aria-current="page"{{ end }}>{{ partial "icon.html" (index . 1) }}{{ index . 2 }}</a>
+      {{ end }}
+    </nav>
+    <div class="actions">
+      {{ if and hugo.IsServer site.Params.localEditor }}
+        <a class="local-write" href="{{ site.Params.localEditor }}" aria-label="写笔记">{{ partial "icon.html" "articles" }}<span>写笔记</span></a>
+      {{ end }}
+      <button type="button" class="search-trigger" aria-label="搜索文章" aria-haspopup="dialog">
+        {{ partial "icon.html" "search" }} <span>搜索文章…</span><kbd>/</kbd>
+      </button>
+      <button type="button" class="icon-button theme" aria-label="切换深色模式">{{ partial "icon.html" "moon" }}{{ partial "icon.html" "sun" }}</button>
+      <button type="button" class="icon-button menu" aria-label="展开导航" aria-controls="nav" aria-expanded="false">{{ partial "icon.html" "menu" }}{{ partial "icon.html" "close" }}</button>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,35 @@
+{{ define "main" }}
+  {{ $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse }}
+  {{ $words := 0 }}{{ range $posts }}{{ $words = add $words .WordCount }}{{ end }}
+  <div class="wrap inner">
+    <div class="block-head heading-row">
+      <h1>{{ .Title }} <span class="count">{{ len $posts }}</span></h1>
+      <span class="quiet">累计约 {{ $words | lang.FormatNumber 0 }} 字</span>
+    </div>
+    {{ with $posts }}
+    <section class="card activity">
+      <div class="block-head">
+        <h2>{{ partial "icon.html" "calendar" }}写作日历</h2>
+        <select id="year-choice" aria-label="切换日历年份">
+          {{ range $posts.GroupByDate "2006" }}<option value="{{ .Key }}">{{ .Key }} 年</option>{{ end }}
+        </select>
+      </div>
+      {{ partial "calendar-data.html" . }}
+      <div class="heat-scroll"><div id="heat"></div></div>
+      <div class="heat-info">
+        <span id="year-stats"></span><span class="scale">少<i></i><i></i><i></i><i></i>多</span>
+      </div>
+      <div class="day-posts" aria-live="polite"></div>
+    </section>
+    {{ end }}
+    <div class="split history">
+      <div>{{ partial "timeline.html" $posts }}</div>
+      <aside class="card widget years">
+        <h3>{{ partial "icon.html" "archive" }}按年浏览</h3>
+        {{ range $posts.GroupByDate "2006" }}
+          <a href="#y{{ .Key }}">{{ .Key }} 年 <span>{{ len .Pages }} 篇</span></a>
+        {{ end }}
+      </aside>
+    </div>
+  </div>
+{{ end }}

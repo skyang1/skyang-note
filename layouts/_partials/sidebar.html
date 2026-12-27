@@ -1,0 +1,19 @@
+<aside class="side">
+  {{ if .calendar }}
+  <section class="card widget diary">
+    <div class="block-head"><h3>{{ partial "icon.html" "calendar" }}更新日历</h3><a class="more" href="{{ "archives/" | relURL }}">归档 {{ partial "icon.html" "arrow" }}</a></div>
+    {{ partial "calendar-data.html" . }}
+    <div class="month-switch">
+      <button class="icon-button" aria-label="上个月" data-month="-1">{{ partial "icon.html" "chevron" }}</button>
+      <strong></strong>
+      <button class="icon-button" aria-label="下个月" data-month="1">{{ partial "icon.html" "chevron" }}</button>
+    </div>
+    <div id="month-grid"></div><div class="day-posts" aria-live="polite"></div>
+  </section>
+  {{ end }}
+  <section class="card widget">
+    <div class="block-head"><h3>{{ partial "icon.html" "tag" }}常用标签</h3><a class="more" href="{{ "tags/" | relURL }}">全部 {{ partial "icon.html" "arrow" }}</a></div>
+    <div class="tag-cloud">{{ range first 10 site.Taxonomies.tags.ByCount }}<a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <span>{{ .Count }}</span></a>{{ end }}</div>
+  </section>
+  <a class="card widget collection" href="{{ "posts/" | relURL }}?saved=1">{{ partial "icon.html" "bookmark" }} 我的收藏 {{ partial "icon.html" "arrow" }}</a>
+</aside>

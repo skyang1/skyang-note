@@ -1,0 +1,3 @@
+{{ $day := (resources.Get "images/lake.png").Process "webp q89" }}
+{{ $night := (resources.Get "images/night.png").Process "webp q89" }}
+<div class="art" aria-hidden="true" style="--day:url('{{ $day.RelPermalink }}');--night:url('{{ $night.RelPermalink }}')"></div>

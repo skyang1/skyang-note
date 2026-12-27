@@ -1,0 +1,4 @@
+{{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ partial "category-icon.html" .Title }}{{ .LinkTitle }}</a>{{ end }}
+<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+<span>{{ partial "icon.html" "clock" }} {{ .ReadingTime }} 分钟</span>
+{{ if .Draft }}<span>草稿</span>{{ end }}

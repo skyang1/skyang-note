@@ -1,0 +1,9 @@
+<article class="feed-entry" data-id="{{ .RelPermalink }}" data-tags="{{ delimit (.Params.categories | default slice) "|" }}" data-date="{{ .Date.Format "2006-01-02" }}">
+  <div class="entry-content">
+    <div class="meta">{{ partial "meta.html" . }}</div>
+    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <p>{{ .Summary | plainify | truncate 150 }}</p>
+    <div class="entry-tags">{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a>{{ end }}</div>
+  </div>
+  {{ partial "bookmark.html" . }}
+</article>

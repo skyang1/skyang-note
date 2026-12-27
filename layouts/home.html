@@ -1,0 +1,28 @@
+{{ define "main" }}
+  <div class="hero home-hero">
+    {{ partial "art.html" . }}
+    <div class="wrap hero-copy">
+      <h1>{{ site.Title }}{{ partial "sparks.html" . }}</h1>
+      <p>{{ site.Params.description }}</p>
+      {{ partial "stats.html" . }}
+    </div>
+  </div>
+  <div class="wrap home-body">
+    {{ with site.Taxonomies.topics.ByCount }}
+    <section>
+      <div class="block-head"><h2>{{ partial "icon.html" "layers" }}精选系列</h2><a class="more" href="{{ "topics/" | relURL }}">全部系列 {{ partial "icon.html" "arrow" }}</a></div>
+      {{ partial "series-cards.html" (first 3 .) }}
+    </section>
+    {{ end }}
+    <div class="split">
+      <section>
+        <div class="block-head"><h2>{{ partial "icon.html" "articles" }}最新文章</h2><a class="more" href="{{ "posts/" | relURL }}">全部文章 {{ partial "icon.html" "arrow" }}</a></div>
+        <div class="card feed">
+        {{ range first 6 (where site.RegularPages "Section" "posts").ByDate.Reverse }}{{ partial "preview.html" . }}{{ else }}<p class="empty">还没有发布文章。</p>{{ end }}
+        <a class="more end-more" href="{{ "posts/" | relURL }}">浏览全部文章 {{ partial "icon.html" "arrow" }}</a>
+        </div>
+      </section>
+      {{ partial "sidebar.html" (dict "calendar" true) }}
+    </div>
+  </div>
+{{ end }}

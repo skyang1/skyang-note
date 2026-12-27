@@ -1,0 +1,62 @@
+name: Publish Hugo blog
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The first push creates main. The local editor enables Pages immediately afterwards.
+      - name: Wait for Pages configuration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then break; fi
+            sleep 5
+          done
+      - uses: actions/configure-pages@v6
+        id: pages
+      - name: Validate precompiled TikZ diagrams
+        run: node scripts/tikz.mjs --check
+      - name: Install Hugo
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/gohugoio/hugo/releases/download/v0.173.1/hugo_0.173.1_linux-amd64.tar.gz -o hugo.tar.gz
+          echo "0cc7262712d5e0da6a391c2d50d5aad54c49a7a42cb5e26c34a0ff7621eb3ab7  hugo.tar.gz" | sha256sum --check -
+          tar -xzf hugo.tar.gz hugo
+      - name: Build
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: '"$RUNNER_TEMP/hugo" --minify --baseURL "$PAGES_URL/"'
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: publish

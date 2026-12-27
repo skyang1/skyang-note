@@ -1,0 +1,24 @@
+{{ define "main" }}
+<div class="wrap inner">
+  <div class="block-head heading-row">
+    <h1>{{ .Title }} <span class="count">{{ len .Pages }}</span></h1>
+    <a class="more" href="{{ "posts/" | relURL }}">所有文章 {{ partial "icon.html" "arrow" }}</a>
+  </div>
+  <div class="series-cards topic-index">
+    {{ range site.Taxonomies.topics.ByCount }}
+    {{ $info := index hugo.Data.topics .Page.Title }}
+    <section class="card">
+      <a href="{{ .Page.RelPermalink }}" class="topic-card">
+        <div>
+          <h2>{{ .Page.Title }}</h2>
+          {{ with $info.description }}<p>{{ . }}</p>{{ end }}
+          <span class="more">共 {{ .Count }} 篇 {{ partial "icon.html" "arrow" }}</span>
+        </div>
+        {{ partial "series-art.html" .Page }}
+      </a>
+      {{ partial "chapter-list.html" (dict "topic" .Page) }}
+    </section>
+    {{ else }}<p class="empty">暂时没有系列。</p>{{ end }}
+  </div>
+</div>
+{{ end }}

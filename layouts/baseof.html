@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+  <meta name="description" content="{{ or .Description (and (eq .Section "posts") .IsPage (.Summary | plainify)) site.Params.description }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" href="{{ "cat.svg" | relURL }}" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ "index.xml" | relURL }}">
+  {{ if .IsPage }}
+    {{/* Render first so Markdown hooks can declare the assets used by this page. */}}
+    {{ $rendered := .Content }}
+    {{ if .Store.Get "hasMath" }}
+      <link rel="stylesheet" href="{{ "vendor/katex/katex.min.css" | relURL }}">
+    {{ end }}
+    {{ if .Store.Get "hasMermaid" }}
+      <script defer src="{{ "vendor/mermaid/mermaid.min.js" | relURL }}"></script>
+      {{ with resources.Get "diagrams.js" | minify | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
+    {{ end }}
+  {{ end }}
+  <script>try { if (localStorage.getItem("theme")==="dark") document.documentElement.dataset.theme="dark" } catch {}</script>
+  {{ with slice (resources.Get "site.css") (resources.Get "blog.css") | resources.Concat "styles.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
+  {{ with resources.Get "blog.js" | minify | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
+  {{ with resources.Get "site.js" | minify | fingerprint }}<script defer src="{{ .RelPermalink }}"></script>{{ end }}
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  {{ partial "header.html" . }}
+  <main id="main">{{ block "main" . }}{{ end }}</main>
+  <footer class="wrap">
+    <span>© {{ now.Year }} {{ site.Title }}</span>
+    <a href="{{ "posts/" | relURL }}?saved=1">{{ partial "icon.html" "bookmark" }} 我的收藏</a>
+    <a href="{{ "index.xml" | relURL }}">{{ partial "icon.html" "rss" }} RSS 订阅</a>
+  </footer>
+  <a class="top-link" href="#top" aria-label="返回顶部" hidden>{{ partial "icon.html" "up" }}</a>
+  <dialog id="search" aria-label="搜索文章" data-url="{{ "index.json" | relURL }}">
+    <div class="search-bar">
+      {{ partial "icon.html" "search" }}
+      <input type="search" autofocus placeholder="搜索标题、标签或正文…" aria-label="关键词" autocomplete="off">
+      <button class="icon-button" type="button" aria-label="关闭搜索">{{ partial "icon.html" "close" }}</button>
+    </div>
+    <p class="search-state" role="status"></p>
+    <div class="results"></div>
+    <div class="search-help"><span>↑ ↓ 选择</span><span>Enter 打开</span><span>Esc 关闭</span></div>
+  </dialog>
+</body>
+</html>

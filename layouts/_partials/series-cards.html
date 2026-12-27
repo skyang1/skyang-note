@@ -1,0 +1,14 @@
+<div class="series-cards">
+  {{ range . }}
+  {{ $info := index hugo.Data.topics .Page.Title }}
+  <a class="topic-card card" href="{{ .Page.RelPermalink }}">
+    <div>
+      <h3>{{ .Page.Title }}</h3>
+      {{ with $info.description }}<p>{{ . }}</p>{{ end }}
+      <span class="more">共 {{ .Count }} 篇 {{ partial "icon.html" "arrow" }}</span>
+    </div>
+    {{ partial "series-art.html" .Page }}
+  </a>
+  {{ end }}
+</div>
+
